@@ -1,4 +1,5 @@
 import { validateExportSize } from "./lib/exportSize";
+import { createCapeAtlas } from "./lib/capeTexture";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { SkinViewer } from "skinview3d";
 import { createOuterLayerVoxelGeometry, getTexturePixelSource } from "./lib/skinVoxels";
@@ -173,7 +174,7 @@ type DocumentHistorySnapshot = Pick<
   | "showOuterLayer"
   | "showOuterLayerIn3d"
   | "uploadModel"
->;
+> & { cape?: string };
 
 type DocumentHistory = {
   future: DocumentHistorySnapshot[];
@@ -269,6 +270,7 @@ type SharedSkinPayload = readonly [
   0 | 1,
   string,
   0 | 1 | 2,
+  string?,
 ];
 
 type SharedHeldItemAdjustmentsPayload = readonly [
@@ -1204,6 +1206,8 @@ function normalizeImportedSkin(
 
   return {
     source,
+    cape: typeof rawSkin.cape === "string" && rawSkin.cape.startsWith("data:image/png;base64,")
+      ? rawSkin.cape : undefined,
     label:
       typeof rawSkin.label === "string" && rawSkin.label.trim()
         ? rawSkin.label.trim()
@@ -1529,6 +1533,7 @@ function encodeShareSkin(skin: LoadedSkin | null): SharedSkinPayload | null {
     skin.origin === "username" ? 0 : 1,
     skin.detail,
     modelPreferenceToShareCode(skin.modelPreference),
+    skin.cape,
   ];
 }
 
@@ -1566,6 +1571,8 @@ function decodeShareSkin(
           ? "Shared username skin"
           : "Shared PNG skin",
     modelPreference: modelPreferenceFromShareCode(payload[4], fallbackModel),
+    cape: typeof payload[5] === "string" && payload[5].startsWith(PNG_DATA_URL_PREFIX)
+      ? payload[5] : undefined,
   };
 }
 
@@ -2418,6 +2425,7 @@ export default function App() {
     document: WorkspaceDocument,
   ): DocumentHistorySnapshot {
     return {
+      cape: document.skin?.cape,
       scene: document.scene,
       appearance: document.appearance,
       advancedArmCapTextureOffsets: document.advancedArmCapTextureOffsets,
@@ -2439,6 +2447,7 @@ export default function App() {
   ): boolean {
     return (
       first.scene === second.scene &&
+      first.cape === second.cape &&
       first.advancedArmCapTextureOffsets === second.advancedArmCapTextureOffsets &&
       first.appearance === second.appearance &&
       first.avatarType === second.avatarType &&
@@ -2475,6 +2484,7 @@ export default function App() {
     document: WorkspaceDocument,
     snapshot: DocumentHistorySnapshot,
   ): WorkspaceDocument {
+    const { cape, ...snapshotFields } = snapshot;
     const supportedPoseKeys = new Set(
       getPoseBones(snapshot.avatarType).flatMap((bone) => bone.fields.map((field) => field.key)),
     );
@@ -2486,13 +2496,14 @@ export default function App() {
 
     return {
       ...document,
-      ...snapshot,
+      ...snapshotFields,
       selectedPoseSelection,
       skin:
-        document.skin?.origin === "upload"
+        document.skin
           ? {
               ...document.skin,
-              modelPreference: snapshot.uploadModel,
+              cape,
+              modelPreference: document.skin.origin === "upload" ? snapshot.uploadModel : document.skin.modelPreference,
             }
           : document.skin,
     };
@@ -4614,6 +4625,7 @@ export default function App() {
         disposeOuterLayerVoxelMeshes();
         disposeViewerViewportMaterialVariants(viewer);
         viewer.loadSkin(null);
+        viewer.loadCape(null);
         setViewerSkinPreviewUrl(null);
         applyViewportLighting(viewer, viewportLightingModeRef.current);
         viewer.render();
@@ -4640,6 +4652,11 @@ export default function App() {
         if (cancelled) {
           return;
         }
+
+        const capeAtlas = skin.cape ? await createCapeAtlas(skin.cape) : null;
+        if (cancelled) return;
+        if (capeAtlas) viewer.loadCape(capeAtlas);
+        else viewer.loadCape(null);
 
         setViewerSkinPreviewUrl(getTexturePreviewDataUrl(viewer.playerObject.skin.map));
         setAdvancedArmCapTextureOffsets(viewer, advancedArmCapTextureOffsets);
@@ -4685,7 +4702,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [activeDocumentId, skin?.source, skin?.modelPreference]);
+  }, [activeDocumentId, skin?.source, skin?.modelPreference, skin?.cape]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -4936,6 +4953,7 @@ export default function App() {
           ...currentDocument,
           skin: {
             source: payload.textureUrl,
+            cape: currentSkin?.cape,
             label: payload.username,
             origin: "username",
             detail: `UUID ${payload.uuid}`,
@@ -4995,6 +5013,7 @@ export default function App() {
         ...currentDocument,
         skin: {
           source: objectUrl,
+          cape: currentSkin?.cape,
           label: file.name.replace(/\.png$/i, ""),
           origin: "upload",
           detail: `${Math.round(file.size / 1024)} KB upload`,
@@ -5924,6 +5943,9 @@ export default function App() {
       />
 
       <DocumentModal
+        cape={skin?.cape}
+        onCapeChange={(cape) => updateDocument(activeDocumentId, (current) => current.skin
+          ? { ...current, skin: { ...current.skin, cape } } : current)}
         isOpen={isDocumentModalOpen && (!isAdvancedEditor || !activeDocument.scene)}
         poseFileName={poseFileName}
         skinLabel={skin?.label ?? null}

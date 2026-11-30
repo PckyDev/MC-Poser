@@ -1,4 +1,5 @@
 import { PlayerObject } from "skinview3d";
+import { createCapeAtlas } from "./capeTexture";
 import { inferModelType, loadImage, loadSkinToCanvas } from "skinview-utils";
 import {
   CanvasTexture,
@@ -46,6 +47,7 @@ export type SceneAvatarRuntime = {
 export function avatarNeedsRebuild(a: SceneAvatar, b: SceneAvatar): boolean {
   return (
     a.skin.source !== b.skin.source ||
+    a.skin.cape !== b.skin.cape ||
     a.skin.modelPreference !== b.skin.modelPreference ||
     a.avatarType !== b.avatarType ||
     a.heldItems !== b.heldItems ||
@@ -116,6 +118,13 @@ export async function buildSceneAvatar(
     texture.magFilter = texture.minFilter = NearestFilter;
     textures.add(texture);
     playerObject.skin.map = texture;
+    if (avatar.skin.cape) {
+      const capeTexture = new CanvasTexture(await createCapeAtlas(avatar.skin.cape));
+      capeTexture.magFilter = capeTexture.minFilter = NearestFilter;
+      textures.add(capeTexture);
+      playerObject.cape.map = capeTexture;
+      playerObject.cape.visible = true;
+    }
     playerObject.skin.modelType =
       avatar.skin.modelPreference === "auto-detect"
         ? inferModelType(canvas)

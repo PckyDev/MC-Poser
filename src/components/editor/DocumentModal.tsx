@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFileLines, faImage, faUser, faXmark } from "@fortawesome/free-solid-svg-icons";
 
 import { QUICK_LOADS } from "../../config/pose";
+import { CapeUpload } from "../CapeUpload/CapeUpload";
 import type { AvatarType, ModelPreference } from "../../types/editor";
 import { formatAvatarTypeLabel, formatPresetName } from "../../utils/editor";
 
@@ -10,6 +11,7 @@ const DOCUMENT_MODAL_PAGES = [
   { id: "pose-file", label: "Pose File", icon: faFileLines },
   { id: "avatar-type", label: "Avatar Type", icon: faUser },
   { id: "skin-source", label: "Skin Source", icon: faImage },
+  { id: "cape", label: "Cape", icon: faImage },
 ];
 
 const AVATAR_TYPE_OPTIONS: Array<{
@@ -38,6 +40,9 @@ const AVATAR_TYPE_OPTIONS: Array<{
 type DocumentModalPage = (typeof DOCUMENT_MODAL_PAGES)[number]["id"];
 
 type DocumentModalProps = {
+  cape?: string;
+  capeDisabled?: boolean;
+  onCapeChange: (cape: string | undefined) => void;
   initialPage?: DocumentModalPage;
   isOpen: boolean;
   poseFileName: string;
@@ -64,6 +69,9 @@ type DocumentModalProps = {
 };
 
 export function DocumentModal({
+  cape,
+  capeDisabled,
+  onCapeChange,
   initialPage = "pose-file",
   isOpen,
   poseFileName,
@@ -103,7 +111,7 @@ export function DocumentModal({
 
   const isPoseFilePage = activePage === "pose-file";
   const isAvatarTypePage = activePage === "avatar-type";
-  const showFooterActions = !isPoseFilePage && !isAvatarTypePage;
+  const showFooterActions = activePage === "skin-source";
   const assetDetailLabel = assetDetail?.startsWith("UUID ") ? "UUID" : "Detail";
   const assetDetailValue = assetDetail?.startsWith("UUID ") ? assetDetail.slice(5) : assetDetail;
 
@@ -233,6 +241,11 @@ export function DocumentModal({
                     </button>
                   ))}
                 </div>
+              </section>
+            ) : activePage === "cape" ? (
+              <section className="modal-page-section">
+                <div className="modal-section-header"><h3>Cape</h3></div>
+                <CapeUpload cape={cape} disabled={capeDisabled || !skinLabel} onChange={onCapeChange} />
               </section>
             ) : (
               <section className="modal-page-section">

@@ -89,6 +89,7 @@ export type HeldItemsState = {
 };
 
 export type LoadedSkin = {
+  cape?: string;
   source: string;
   label: string;
   origin: "username" | "upload";

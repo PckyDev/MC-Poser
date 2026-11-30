@@ -12,6 +12,7 @@ are not currently supported.
 ## Highlights
 
 - Load skins from Mojang username lookups or local PNG files.
+- Upload a custom 10 × 16 pixel cape for each avatar.
 - Pose characters with sliders, presets, and in-viewport rotation gizmos.
 - Choose Simple for one avatar or Advanced for a multi-avatar scene with a background image.
 - Place standalone Blockbench Java models alongside avatars in Advanced scenes.
@@ -30,6 +31,15 @@ are not currently supported.
 2. Choose Simple or Advanced editor, an avatar type, and an arm model.
 3. Pose the character in the viewport or inspector.
 4. Export a render or share the scene with a link.
+
+### Capes
+
+Open **Document > Cape** in Simple, or an avatar's settings in Advanced, to
+upload a **10 × 16 pixel PNG**. Replace or remove it from the same page.
+The image covers both faces of the cape, with its edge pixels wrapping around
+the thin sides. Capes follow the torso when posing and work with every avatar
+type, arm model, layer option, and render style. They are included in saved
+poses, share links, and exported images. Changing the skin keeps its cape.
 
 ### Advanced scene editor
 

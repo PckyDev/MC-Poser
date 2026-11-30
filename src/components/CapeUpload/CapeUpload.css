@@ -1,0 +1,22 @@
+.cape-upload {
+  display: grid;
+  gap: 16px;
+}
+
+.cape-upload-preview {
+  width: 80px;
+  height: 128px;
+  image-rendering: pixelated;
+  justify-self: center;
+}
+
+.cape-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cape-upload [role="alert"] {
+  margin: 0;
+  color: #ffb59d;
+}

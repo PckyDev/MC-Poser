@@ -3,7 +3,7 @@ type SkinViewer = Pick<FullSkinViewer, "playerObject">;
 import { Group, type Object3D } from "three";
 
 import type { ArmModel, AvatarType, ModelPreference, PoseState } from "../types/editor";
-import { applyAdvancedAvatarPose, syncAdvancedAvatarRig } from "./avatarRig";
+import { applyAdvancedAvatarPose, getAdvancedAvatarJointObject, syncAdvancedAvatarRig } from "./avatarRig";
 
 const TORSO_JOINT_RIG_STATE_KEY = "__mcPoserTorsoJointRig";
 
@@ -192,6 +192,15 @@ export function applyAvatarType(viewer: SkinViewer, avatarType: AvatarType): voi
     skin.leftLeg.position.x = 2.25;
     skin.rightLeg.position.x = -2.25;
   }
+  // Follow the shoulders, including the articulated spine and body proportions.
+  const cape = viewer.playerObject.cape;
+  const capeAnchor = cape.map
+    ? getAdvancedAvatarJointObject(viewer, "spineBend") ?? skin.body
+    : viewer.playerObject;
+  capeAnchor.add(cape);
+  cape.position.set(0, 6, -2.6);
+  cape.rotation.set(Math.PI / 18, Math.PI, 0);
+  cape.scale.setScalar(1);
 }
 
 export function formatPresetName(value: string): string {

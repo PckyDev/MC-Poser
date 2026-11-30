@@ -337,7 +337,7 @@ export function AdvancedEditor({
         modelPreference: result.model,
       };
       if (adding) add(skin);
-      else patchAvatar({ skin }, undefined, targetId);
+      else patchAvatar({ skin: { ...skin, cape: latest.current.scene.avatars.find(a => a.id === targetId)?.skin.cape } }, undefined, targetId);
     } catch (e) {
       onError(e instanceof Error ? e.message : "Skin lookup failed.");
     } finally {
@@ -359,7 +359,7 @@ export function AdvancedEditor({
         modelPreference: "auto-detect",
       };
       if (adding) add(skin);
-      else patchAvatar({ skin }, undefined, targetId);
+      else patchAvatar({ skin: { ...skin, cape: latest.current.scene.avatars.find(a => a.id === targetId)?.skin.cape } }, undefined, targetId);
     } catch (e) {
       onError(e instanceof Error ? e.message : "Skin import failed.");
     } finally {
@@ -820,6 +820,13 @@ export function AdvancedEditor({
         />
       ) : null}
       <DocumentModal
+        key={documentAvatar.id}
+        cape={documentAvatar.skin.cape}
+        capeDisabled={documentAvatar.locked}
+        onCapeChange={(cape) => {
+          const current = latest.current.scene.avatars.find(a => a.id === documentAvatar.id);
+          if (current) patchAvatar({ skin: { ...current.skin, cape } }, undefined, current.id);
+        }}
         initialPage={localDocument ? "avatar-type" : "pose-file"}
         isOpen={documentOpen || localDocument}
         poseFileName={poseFileName}
