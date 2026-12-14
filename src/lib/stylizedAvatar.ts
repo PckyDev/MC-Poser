@@ -25,7 +25,6 @@ function sculpt(source: BufferGeometry): BufferGeometry | null {
   const key = (center: Vector3, size: Vector3) => [...center.toArray(), ...size.toArray()].map(v => v.toFixed(3)).join(",");
   const occupied = new Set(cells.map(c => key(c.center, c.size)));
   const positions: number[] = [], normals: number[] = [], uvs: number[] = [], colors: number[] = [];
-  const bakedShade = [0.82, 0.82, 1.08, 0.68, 1, 0.9];
   const template = new BoxGeometry(1, 1, 1, 3, 3, 3);
   const tp = template.getAttribute("position"), tn = template.getAttribute("normal"), tu = template.getAttribute("uv");
   const indices = template.index!;
@@ -76,10 +75,10 @@ function sculpt(source: BufferGeometry): BufferGeometry | null {
           uvs.push((get(0) * (1 - s) + get(1) * s) * t + (get(2) * (1 - s) + get(3) * s) * (1 - t));
         }
       } else if (color) {
-        const ci = start + face * 6;
-        // Remove legacy baked face darkening: the studio lights now do that job.
-        const shade = bakedShade[face]!;
-        colors.push(Math.min(1, color.getX(ci) / shade), Math.min(1, color.getY(ci) / shade), Math.min(1, color.getZ(ci) / shade), color.itemSize === 4 ? color.getW(ci) : 1);
+        // The front face is unshaded. Reversing the other faces' lighting
+        // loses saturated channels that were clipped when brightened.
+        const ci = start + 24;
+        colors.push(color.getX(ci), color.getY(ci), color.getZ(ci), color.itemSize === 4 ? color.getW(ci) : 1);
       }
     }
   }

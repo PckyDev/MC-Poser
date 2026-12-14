@@ -4,6 +4,7 @@ import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 
 import { PRESET_NAMES, type PosePresetName } from "../../config/pose";
 import { formatPresetName } from "../../utils/editor";
+import { ExportMenu } from "../ExportMenu/ExportMenu";
 
 type EditorTopbarProps = {
   isDownloadingDiagnostics: boolean;
@@ -28,6 +29,7 @@ type EditorTopbarProps = {
   onOpenShareModal: () => void;
   onOpenSupportLink: () => void;
   onOpenExportModal: () => void;
+  onExportModel: (format: "glb" | "fbx") => Promise<void>;
   onRedo: () => void;
   onUndo: () => void;
 };
@@ -55,6 +57,7 @@ export function EditorTopbar({
   onOpenShareModal,
   onOpenSupportLink,
   onOpenExportModal,
+  onExportModel,
   onRedo,
   onUndo,
 }: EditorTopbarProps) {
@@ -370,14 +373,7 @@ export function EditorTopbar({
         >
           Share
         </button>
-        <button
-          className="toolbar-button toolbar-button--accent"
-          type="button"
-          onClick={onOpenExportModal}
-          disabled={isExportDisabled}
-        >
-          Export
-        </button>
+        <ExportMenu disabled={isExportDisabled} onImage={onOpenExportModal} onModel={onExportModel} />
       </div>
     </header>
   );

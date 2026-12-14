@@ -187,7 +187,9 @@ test("private supplied Java model imports and exports without bundling its artwo
   await mkdir(".debug/java-items",{recursive:true});
   await page.screenshot({path:".debug/java-items/private-item.png"});
   await page.getByRole("button",{name:"Export",exact:true}).click();
+  await page.getByRole("menuitem", { name: "Image", exact: true }).click();
   const modal=page.getByRole("dialog",{name:"Export",exact:true});
+  await modal.getByRole("button", { name: "Unlink aspect ratio", exact: true }).click();
   await modal.getByLabel("Width",{exact:true}).fill("800");
   await modal.getByLabel("Height",{exact:true}).fill("1000");
   await expect(modal.getByAltText("Export preview")).toBeVisible();

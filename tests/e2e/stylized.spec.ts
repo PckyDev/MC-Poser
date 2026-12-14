@@ -309,7 +309,9 @@ test("studio save, reload, undo, normalization and transparent exports", async (
   await expect(style).toHaveValue("stylized");
   for (const format of ["png", "webp", "jpg"]) {
     await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Image", exact: true }).click();
     const modal = page.getByRole("dialog", { name: "Export", exact: true });
+    await modal.getByRole("button", { name: "Unlink aspect ratio", exact: true }).click();
     await modal.getByLabel("Width", { exact: true }).fill("512");
     await modal.getByLabel("Height", { exact: true }).fill("640");
     await modal.getByLabel("File type", { exact: true }).selectOption(format);

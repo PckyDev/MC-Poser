@@ -23,6 +23,7 @@ are not currently supported.
 - Choose Classic or Stylized rendering, with soft edge highlights, studio shadows,
   warm surface-edge lighting, and adjustable brightness and warmth.
 - Export PNG, JPG, or WebP renders with custom resolution and background settings.
+- Export posed, textured models to Blender or FBX with 3D outer layers.
 - Generate compact share links for full projects and rendered image outputs.
 
 ## Workflow
@@ -31,6 +32,21 @@ are not currently supported.
 2. Choose Simple or Advanced editor, an avatar type, and an arm model.
 3. Pose the character in the viewport or inspector.
 4. Export a render or share the scene with a link.
+
+### Exporting models
+
+Choose **Export > Blender** for a self-contained `.glb` file. In Blender, use
+**File > Import > glTF 2.0** and switch to Material Preview to see the textures.
+Use **Export > FBX** for a binary `.fbx` with embedded textures, or choose
+**Image** to render a picture as before.
+
+Both model formats preserve the current pose as separate, editable meshes
+with their part pivots. Turn on **Show outer layer** and **3D outer layer**
+before exporting to include raised pixels as geometry. Capes, visible held
+items, and visible Java models are included. In Advanced, all visible avatars
+export together at their scene positions, with one block equal to one metre.
+Hidden parts, the background, editor guides, and studio lighting are omitted.
+The files contain a static pose without an animation armature.
 
 ### Capes
 

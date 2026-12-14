@@ -4117,6 +4117,16 @@ export default function App() {
     setExportPreviewUrl(null);
   }
 
+  async function exportModel(format: "glb" | "fbx") {
+    const scene = isAdvancedEditor ? activeDocument.scene : null;
+    const avatars = scene?.avatars ?? (skin ? [createSceneAvatar(skin, {
+      avatarType, pose, heldItems, advancedArmCapTextureOffsets,
+      showOuterLayer, showOuterLayerIn3d, showHeldItems,
+    })] : []);
+    const { downloadModel } = await import("./lib/modelExport");
+    await downloadModel(format, poseFileName, avatars, scene?.models ?? []);
+  }
+
   function openExportModal(): void {
     setExportSettings({...buildDefaultExportSettings(viewerRef.current?.canvas ?? null), ...(isAdvancedEditor ? activeDocument.scene?.frame : {})});
     setExportPreviewError(null);
@@ -5838,6 +5848,7 @@ export default function App() {
         onOpenShareModal={openShareModal}
         onOpenSupportLink={openSupportLink}
         onOpenExportModal={openExportModal}
+        onExportModel={exportModel}
         onRedo={redoDocumentChange}
         onUndo={undoDocumentChange}
       />

@@ -53,7 +53,9 @@ for (const name of ["PockyDev", "SkylarIsGolden", "ORGCreator"]) {
         viewer.render();
       }, sculpted);
       await page.getByRole("button", { name: "Export", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Image", exact: true }).click();
       const modal = page.getByRole("dialog", { name: "Export", exact: true });
+      await modal.getByRole("button", { name: "Unlink aspect ratio", exact: true }).click();
       await modal.getByLabel("Width", { exact: true }).fill("800");
       await modal.getByLabel("Height", { exact: true }).fill("1000");
       const pending = page.waitForEvent("download");
@@ -65,7 +67,9 @@ for (const name of ["PockyDev", "SkylarIsGolden", "ORGCreator"]) {
         for (const glow of [0.15, 0.35, 0.85]) {
           await page.getByRole("slider", { name: "Glow", exact: true }).fill(String(glow));
           await page.getByRole("button", { name: "Export", exact: true }).click();
+          await page.getByRole("menuitem", { name: "Image", exact: true }).click();
           const modal = page.getByRole("dialog", { name: "Export", exact: true });
+          await modal.getByRole("button", { name: "Unlink aspect ratio", exact: true }).click();
           await modal.getByLabel("Width", { exact: true }).fill("800");
           await modal.getByLabel("Height", { exact: true }).fill("1000");
           const download = page.waitForEvent("download");
@@ -90,7 +94,9 @@ for (const name of ["PockyDev", "SkylarIsGolden", "ORGCreator"]) {
         await page.getByRole("button", { name: "Close document modal" }).click();
       }
       await page.getByRole("button", { name: "Export", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Image", exact: true }).click();
       const modal = page.getByRole("dialog", { name: "Export", exact: true });
+      await modal.getByRole("button", { name: "Unlink aspect ratio", exact: true }).click();
       await modal.getByLabel("Width", { exact: true }).fill("800");
       await modal.getByLabel("Height", { exact: true }).fill("1000");
       const download = page.waitForEvent("download");

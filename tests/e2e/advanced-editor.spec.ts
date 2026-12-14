@@ -237,6 +237,7 @@ test("Standalone models survive save, import, diagnostics, sharing and exports i
       .getByRole("combobox", { name: "Render style", exact: true })
       .selectOption(mode);
     await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Image", exact: true }).click();
     await expect(
       page.getByAltText("Export preview", { exact: true }),
     ).toBeVisible();
@@ -860,6 +861,7 @@ test("Scene-only files export without a legacy primary avatar", async ({
     page.getByRole("button", { name: "Export", exact: true }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Export", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Image", exact: true }).click();
   await expect(
     page.getByAltText("Export preview", { exact: true }),
   ).toBeVisible();
@@ -1227,6 +1229,7 @@ test("Advanced scene exports the saved composition and shares all avatars", asyn
   ).toBeVisible();
   await page.getByRole("button", { name: "Scene camera", exact: true }).click();
   await page.getByRole("button", { name: "Export", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Image", exact: true }).click();
   const modal = page.getByRole("dialog", { name: "Export", exact: true });
   await expect(modal.getByLabel("Width", { exact: true })).toHaveValue("640");
   await expect(modal.getByAltText("Export preview")).toBeVisible();
@@ -1308,6 +1311,7 @@ test("Simple editor exports above 4096 pixels", async ({ page }) => {
     .getByRole("button", { name: "Create From Uploaded PNG", exact: true })
     .click();
   await page.getByRole("button", { name: "Export", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Image", exact: true }).click();
   const modal = page.getByRole("dialog", { name: "Export", exact: true });
   await modal
     .getByRole("button", { name: "Unlink aspect ratio", exact: true })
@@ -1331,6 +1335,7 @@ test("Export dimensions link both ways and exceed the old resolution cap", async
   const { skin, errors } = await setup(page);
   await create(page, skin);
   await page.getByRole("button", { name: "Export", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Image", exact: true }).click();
   const modal = page.getByRole("dialog", { name: "Export", exact: true });
   const width = modal.getByLabel("Width", { exact: true }),
     height = modal.getByLabel("Height", { exact: true });

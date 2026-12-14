@@ -1,0 +1,22 @@
+.export-menu .menu-dropdown-panel {
+  left: auto;
+  right: 0;
+  min-width: 11rem;
+}
+
+.export-menu .menu-dropdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.export-menu .menu-dropdown-item span {
+  color: var(--text-muted);
+  font-size: 0.8em;
+}
+
+.export-menu [role="alert"] {
+  width: 16rem;
+  padding: 0.85rem;
+  overflow-wrap: anywhere;
+}

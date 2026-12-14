@@ -99,6 +99,7 @@ for (const mode of ["simple", "advanced"] as const) {
       viewer.controls.update();
     });
     await page.getByRole("button", { name: "Export", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Image", exact: true }).click();
     await expect(page.getByAltText("Export preview", { exact: true })).toBeVisible();
     await expect.poll(() => page.getByAltText("Export preview", { exact: true }).evaluate((image: HTMLImageElement) => {
       const canvas = document.createElement("canvas");
